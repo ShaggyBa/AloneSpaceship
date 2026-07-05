@@ -108,4 +108,3 @@ func _on_Death_animation_finished():
 
 func changeState():
 	pass
-

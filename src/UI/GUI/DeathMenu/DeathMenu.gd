@@ -31,7 +31,7 @@ func set_is_over(value):
 	update_score()
 
 func update_score():
-	var current_score := int(Main.points)
+	var current_score := int(RunState.score)
 	var high_score := int(SaveFile.game_data.get("score", 0))
 
 	if current_score > high_score:

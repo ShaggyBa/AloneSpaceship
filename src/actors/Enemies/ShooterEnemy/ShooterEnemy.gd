@@ -39,4 +39,3 @@ func shooting():
 			shoot.global_position = muzzles[1].global_position		
 		SpawnService.spawn(shoot)
 		currentGun = !currentGun
-

@@ -29,7 +29,7 @@ func _ready():
 	spawnTimer.start(nextSpawnTime)
 	
 func _on_SpawnTimer_timeout():
-	var currentScore = Main.points
+	var currentScore = RunState.score
 	
 	if get_tree().get_nodes_in_group("enemy").size() < maxEnemySpawn:
 		
@@ -65,7 +65,7 @@ func _on_SpawnTimer_timeout():
 func increaseMaxEnemySpawn(score):
 	if score / 2500.0 > counter:
 			counter += 1
-			if Main.MC.mcDamage / difficultCoef >= 2:
+			if RunState.get_player_damage() / difficultCoef >= 2:
 				difficultCoef += 1
 			
 			if counter % 2 == 0:
@@ -102,7 +102,7 @@ func createShooterEnemy(enemy):
 
 func createFastEnemy(enemy):
 	var crntSpeed = enemy.horisontalSpeed
-	var playerPos = Main.MC.position.y
+	var playerPos = RunState.get_player_position(Vector2(0.0, viewportRect.end.y / 2.0)).y
 	
 	enemy.horisontalSpeed = randf_range(crntSpeed - crntSpeed * 0.1, crntSpeed + crntSpeed * 0.2)
 	enemy.coef = difficultCoef

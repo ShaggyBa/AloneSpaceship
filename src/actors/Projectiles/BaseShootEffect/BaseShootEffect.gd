@@ -22,4 +22,3 @@ func setTimer():
 	timer.set_wait_time(effectDelay)
 	add_child(timer)
 	
-

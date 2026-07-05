@@ -9,7 +9,7 @@ extends Area2D
 @onready var raySprite = $Ray
 
 
-@onready var _target = Main.MC.global_position
+@onready var _target = RunState.get_player_position()
 var targetPos = Vector2.ZERO
 
 

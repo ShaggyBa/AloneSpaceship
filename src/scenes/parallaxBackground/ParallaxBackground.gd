@@ -10,4 +10,3 @@ func _ready():
 func _process(delta):
 	scroll_offset -= direction * speedScroll * delta
 	
-

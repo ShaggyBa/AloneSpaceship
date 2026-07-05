@@ -5,6 +5,10 @@ signal health_changed(current_hp: int, max_hp: int)
 signal stats_changed(stats: Dictionary)
 signal bonus_applied(bonus_type: StringName, source: Node)
 
+var ship_stats: ShipStats
+var ship_movement: ShipMovement
+var weapon_controller: WeaponController
+var bonus_receiver: BonusReceiver
 
 @export var mcSpeed: float = 200.0 # cкорость полета корабля
 @export var mcVSpeed: float = 300.0 # cкорость вертикального движения корабля
@@ -47,18 +51,18 @@ var pVeryLowHP = preload("res://src/Assets/Sprites/MainShip/model/States/VeryLow
 @onready var activeBonusSound = $Audio/ActiveBonus
 @onready var passiveBonusSound = $Audio/PassiveBonus
 
-@onready var passiveBonusSpawner = get_parent().get_node("PassiveBonusSpawner")
+@onready var passiveBonusSpawner = get_parent().get_node_or_null("PassiveBonusSpawner")
 
-@onready var maxHP = mcHP
-@onready var startMCSpeed = (mcSpeed + mcVSpeed) / 2
-@onready var start_shoot_delay = mcShootSpeed
+var maxHP: int = 0
+var startMCSpeed: float = 0.0
+var start_shoot_delay: float = 0.0
 
 var inputVector = Vector2.ZERO # вектор скорости
 var viewportSize : Vector2
 
 
-var timerShooting = Timer.new()
-var timerBonusShooting = Timer.new()
+var timerShooting: Timer = null
+var timerBonusShooting: Timer = null
 var timerShieldRestoring = Timer.new()
 var timerDuringShieldBonus = Timer.new()
 var timerDuringDamageBonus = Timer.new()
@@ -84,9 +88,9 @@ func _ready() -> void:
 	Main.MC = $"."
 	
 	viewportSize = get_viewport().size # Получение размеров viewport-а
+	init_mc_components()
+	RunState.register_player(self)
 
-	setTimerShooting()
-	setTimerBonusShooting()
 	setTimerInvincibility()
 	setTimerShieldBonus()
 	setTimerDamageBonus()
@@ -109,12 +113,16 @@ func _physics_process(delta) -> void:
 	
 	
 func setTimerShooting()->void:
+	if timerShooting == null:
+		timerShooting = Timer.new()
 	timerShooting.set_one_shot(true)
 	timerShooting.set_wait_time(mcShootSpeed)
 	add_child(timerShooting)
 	
 	
 func setTimerBonusShooting()->void:
+	if timerBonusShooting == null:
+		timerBonusShooting = Timer.new()
 	timerBonusShooting.set_one_shot(true)
 	timerBonusShooting.set_wait_time(mcShootSpeed)
 	add_child(timerBonusShooting)
@@ -149,42 +157,24 @@ func shooting():
 	if isDead:
 		return
 	
-	if (Input.is_action_pressed("ui_accept")) and (timerShooting.is_stopped() and timerBonusShooting.is_stopped()):
-		if isDamageUp:
-			timerBonusShooting.start()
-			create_shoot()
-		else:
-			timerShooting.start()		
-			create_shoot()
+	if Input.is_action_pressed("shoot") or Input.is_action_pressed("ui_accept"):
+		weapon_controller.try_shoot(isDamageUp, shootScale)
 		
 	
 func create_shoot():
-	var shoot
-	if isDamageUp:
-		shoot = shootBonus.instantiate()
-		shoot.damage = mcDamage / 1.5
-	else: 
-		shoot = plShoot.instantiate()
-		shoot.damage = mcDamage
-		shoot.scale = shootScale
-	SpawnService.spawn_at(shoot, muzzle.global_position)
-	shotSound.play()
+	weapon_controller.fire(isDamageUp, shootScale)
 
 
 func spaceshipMove(delta):
 	if isDead:
 		return
-	inputVector.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
-	inputVector.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
+	inputVector = ship_movement.read_input_direction()
 	changeStateEngine(inputVector)
 	changePosition(inputVector, delta)
 	
 
 func changePosition(vector:Vector2, delta:float):
-	global_position.x += vector.x * mcSpeed * delta
-	global_position.y += vector.y * mcVSpeed * delta 
-	global_position.y = clamp(global_position.y, 50, viewportSize.y - 50)
-	global_position.x = clamp(global_position.x, 100, viewportSize.x - 50) 
+	ship_movement.move(vector, delta)
 	 
 
 func takeDamage(damage):
@@ -198,10 +188,8 @@ func takeDamage(damage):
 			await get_tree().create_timer(0.15).timeout
 			timerShieldRestoring.start()
 		else:
-			if mcHP - damage < 0:
-				mcHP = 0
-			else:
-				mcHP -= damage
+			ship_stats.take_damage(damage)
+			sync_stats_from_component()
 				
 			changeState()
 			emit_runtime_state()
@@ -264,51 +252,14 @@ func changeStateEngine(vector: Vector2):
 
 
 func play_bonus_sound(player: AudioStreamPlayer) -> void:
-	if player.stream == null:
+	if player == null or player.stream == null:
 		return
 	player.stop()
 	player.play()
 
 
 func apply_bonus(area: Area2D) -> bool:
-	if area.has_meta("bonus_applied"):
-		return false
-
-	if area.is_in_group("ActiveBonus"):
-		area.set_meta("bonus_applied", true)
-		play_bonus_sound(activeBonusSound)
-		if area.is_in_group("Heal"):
-			heal()
-			emit_bonus_event(&"heal", area)
-		elif area.is_in_group("ShieldBonus"):
-			shieldBonus()
-			emit_bonus_event(&"shield", area)
-		elif area.is_in_group("DamageBonus"):
-			damageBonus()
-			emit_bonus_event(&"damage", area)
-		return true
-
-	if area.is_in_group("PassiveBonus"):
-		area.set_meta("bonus_applied", true)
-		play_bonus_sound(passiveBonusSound)
-		if area.is_in_group("addDamage"):
-			addPassiveDamageBonus()
-			emit_bonus_event(&"passive_damage", area)
-		elif area.is_in_group("addShootSpeed"):
-			addPassiveShootSpeedBonus()
-			emit_bonus_event(&"passive_shoot_speed", area)
-		elif area.is_in_group("addMaxHP"):
-			addPassiveMaxHPBonus()
-			emit_bonus_event(&"passive_max_hp", area)
-		elif area.is_in_group("addMultiscore"):
-			addPassiveMultiscoreBonus()
-			emit_bonus_event(&"passive_multiscore", area)
-		elif area.is_in_group("addSpeed"):
-			addPassiveSpeed()
-			emit_bonus_event(&"passive_speed", area)
-		return true
-
-	return false
+	return bonus_receiver.apply_bonus(area)
 
 
 func _on_MC_area_entered(area):
@@ -321,50 +272,54 @@ func _on_MC_area_entered(area):
 			disabledShieldBonus()
 		
 			
-func heal():
-	if mcHP + (maxHP / 4) < maxHP:
-		mcHP += maxHP / 2
-	else:
-		mcHP = maxHP
+func heal(amount: float = -1.0):
+	var heal_amount := amount
+	if heal_amount < 0.0:
+		heal_amount = maxHP / 2.0
+	ship_stats.heal(heal_amount)
+	sync_stats_from_component()
 	changeState()
 	emit_runtime_state()
 	
 		
 
-func damageBonus():
+func damageBonus(duration: float = -1.0):
 	isDamageUp = true
-	timerDuringDamageBonus.start(duringDamageBonus)
-	timerShooting.stop()
+	ship_stats.set_damage_up(true)
+	timerDuringDamageBonus.start(duringDamageBonus if duration < 0.0 else duration)
+	weapon_controller.stop_timers()
 	
 func disabledDamageBonus():
 	isDamageUp = false
+	ship_stats.set_damage_up(false)
 		
 	
-func shieldBonus():
+func shieldBonus(duration: float = -1.0):
 	isInvicibility = true
-	timerDuringShieldBonus.start(duringShieldBonus)
+	ship_stats.set_invincible(true)
+	timerDuringShieldBonus.start(duringShieldBonus if duration < 0.0 else duration)
 	timerShieldRestoring.stop()
 	shield.animation = "invincibility"
 
 
 func disabledShieldBonus():
 	isInvicibility = false
+	ship_stats.set_invincible(false)
 	shield.animation = "autoshield"
 
 
-func addPassiveDamageBonus():
+func addPassiveDamageBonus(amount: int = 2):
 	count_of_dmg_bonus += 1	
-	mcDamage += 2
+	ship_stats.add_passive_damage(amount)
+	sync_stats_from_component()
 	if shootScale < Vector2(2.5, 2.5):
 		shootScale += Vector2(0.25 / count_of_dmg_bonus, 0.25 / count_of_dmg_bonus)
 	emit_runtime_state()
 	
 	
-func addPassiveSpeed():
-	if mcVSpeed < 900:
-		mcVSpeed += floor(mcVSpeed * 0.05)
-	if mcSpeed < 900:
-		mcSpeed += floor(mcSpeed * 0.05)
+func addPassiveSpeed(percent: float = 0.05):
+	ship_stats.add_passive_speed(percent, 900.0)
+	sync_stats_from_component()
 		
 	if delayShieldRestoring > 1:
 		delayShieldRestoring -= 0.1
@@ -372,35 +327,41 @@ func addPassiveSpeed():
 	emit_runtime_state()
 	
 	
-func addPassiveMultiscoreBonus():
-	GameEvents.request_multiscore_bonus(0.25)
+func addPassiveMultiscoreBonus(amount: float = 0.25):
+	GameEvents.request_multiscore_bonus(amount)
 	
-	if passiveBonusSpawner.nextSpawnTime > 3:
+	if passiveBonusSpawner != null and passiveBonusSpawner.nextSpawnTime > 3:
 		passiveBonusSpawner.nextSpawnTime -= 0.1
 	
 	
-func addPassiveShootSpeedBonus():
+func addPassiveShootSpeedBonus(amount: float = -1.0):
 	if mcShootSpeed > 0.05:
-		
-		count_of_shoot_delay_bonus += 1		
-		
-		mcShootSpeed -= coef_shoot_delay_bonus / (sqrt(count_of_shoot_delay_bonus) + coef_shoot_delay_bonus)
-		
-		timerShooting.set_wait_time(mcShootSpeed)
+		var bonus_amount := coef_shoot_delay_bonus if amount < 0.0 else amount
+		count_of_shoot_delay_bonus += 1
+		ship_stats.add_passive_shoot_speed(bonus_amount)
+		sync_stats_from_component()
+		weapon_controller.update_fire_rate()
 		emit_runtime_state()
 	
 
-func addPassiveMaxHPBonus():
-	var coef = 10 + maxHP * 0.1
-	maxHP += round(coef)
-	mcHP += round(coef)
+func addPassiveMaxHPBonus(amount: int = 0):
+	var coef = amount
+	if coef <= 0:
+		coef = int(round(10 + maxHP * 0.1))
+	ship_stats.add_passive_max_hp(coef)
+	sync_stats_from_component()
 	emit_runtime_state()
 
 
 func death():
+	if isDead:
+		return
 	isDead = true
+	RunState.end_run(&"player_dead")
 	
-	get_parent().music.stop()
+	var music_player := get_parent().get_node_or_null("Music")
+	if music_player != null:
+		music_player.stop()
 	
 	collision.queue_free()
 	destroyed.play()
@@ -421,25 +382,80 @@ func _on_tickRateDamage_timeout():
 
 
 func get_stats_snapshot() -> Dictionary:
-	return {
-		"hp": mcHP,
-		"max_hp": maxHP,
-		"speed": (mcSpeed + mcVSpeed) / 2,
-		"shoot_delay": mcShootSpeed,
-		"damage": mcDamage,
-		"is_invincible": isInvicibility,
-		"is_damage_up": isDamageUp
-	}
+	return ship_stats.get_snapshot()
 
 
 func emit_runtime_state() -> void:
-	health_changed.emit(mcHP, maxHP)
-	stats_changed.emit(get_stats_snapshot())
-	GameEvents.emit_health_changed(mcHP, maxHP)
-	GameEvents.emit_ship_stats_changed(get_stats_snapshot())
+	var snapshot := get_stats_snapshot()
+	health_changed.emit(int(snapshot["hp"]), int(snapshot["max_hp"]))
+	stats_changed.emit(snapshot)
+	GameEvents.emit_health_changed(int(snapshot["hp"]), int(snapshot["max_hp"]))
+	GameEvents.emit_ship_stats_changed(snapshot)
 
 
 func emit_bonus_event(bonus_type: StringName, source: Node) -> void:
 	bonus_applied.emit(bonus_type, source)
 	GameEvents.emit_bonus_applied(bonus_type, source)
 	emit_runtime_state()
+
+
+func init_mc_components() -> void:
+	ship_stats = ShipStats.new()
+	ship_stats.name = "ShipStats"
+	add_child(ship_stats)
+	ship_stats.configure(mcHP, mcSpeed, mcVSpeed, mcDamage, mcShootSpeed)
+	ship_stats.health_changed.connect(_on_ship_stats_health_changed)
+	ship_stats.stats_changed.connect(_on_ship_stats_changed)
+
+	maxHP = ship_stats.get_max_hp()
+	startMCSpeed = (mcSpeed + mcVSpeed) / 2.0
+	start_shoot_delay = mcShootSpeed
+
+	ship_movement = ShipMovement.new()
+	ship_movement.name = "ShipMovement"
+	add_child(ship_movement)
+	ship_movement.configure(self, mcSpeed, mcVSpeed)
+	ship_movement.set_bounds(Rect2(Vector2(100.0, 50.0), Vector2(viewportSize.x - 150.0, viewportSize.y - 100.0)))
+
+	weapon_controller = WeaponController.new()
+	weapon_controller.name = "WeaponController"
+	add_child(weapon_controller)
+	weapon_controller.configure(self, muzzle, ship_stats, plShoot, shootBonus, shotSound)
+	weapon_controller.set_direction(Vector2.RIGHT)
+
+	bonus_receiver = BonusReceiver.new()
+	bonus_receiver.name = "BonusReceiver"
+	add_child(bonus_receiver)
+	bonus_receiver.configure(self, activeBonusSound, passiveBonusSound)
+	bonus_receiver.bonus_applied.connect(emit_bonus_event)
+
+	RunState.register_player_stats(ship_stats)
+	sync_stats_from_component()
+
+
+func sync_stats_from_component() -> void:
+	var snapshot := ship_stats.get_snapshot()
+	mcHP = int(snapshot["hp"])
+	maxHP = int(snapshot["max_hp"])
+	mcSpeed = float(snapshot["horizontal_speed"])
+	mcVSpeed = float(snapshot["vertical_speed"])
+	mcShootSpeed = float(snapshot["shoot_delay"])
+	mcDamage = int(snapshot["damage"])
+	isInvicibility = bool(snapshot["is_invincible"])
+	isDamageUp = bool(snapshot["is_damage_up"])
+	if ship_movement != null:
+		ship_movement.set_speed(mcSpeed, mcVSpeed)
+	if weapon_controller != null:
+		weapon_controller.update_fire_rate()
+
+
+func get_ship_stats_node() -> ShipStats:
+	return ship_stats
+
+
+func _on_ship_stats_health_changed(_current_hp: int, _max_hp: int) -> void:
+	sync_stats_from_component()
+
+
+func _on_ship_stats_changed(_snapshot: Dictionary) -> void:
+	sync_stats_from_component()

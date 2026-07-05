@@ -28,10 +28,11 @@ Main="*res://main.gd"
 GameEvents="*res://src/Autoload/GameEvents.gd"
 SpawnService="*res://src/Autoload/SpawnService.gd"
 DamageService="*res://src/Autoload/DamageService.gd"
+RunState="*res://src/Run/RunState.gd"
 
 [display]
 
-window/size/resizable=false
+window/size/resizable=true
 window/stretch/mode="2d"
 
 [editor]
@@ -89,6 +90,12 @@ pause={
 over={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":79,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+shoot={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":32,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":1,"canceled":false,"double_click":false,"script":null)
 ]
 }
 

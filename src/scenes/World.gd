@@ -28,33 +28,36 @@ var currentMultiscore
 var currentCountOfEnemies 
 
 func _ready() -> void:
+	RunState.reset_run()
+	RunState.set_multiscore(multiscore)
 	music.play()
 	if not GameEvents.multiscore_bonus_requested.is_connected(_on_multiscore_bonus_requested):
 		GameEvents.multiscore_bonus_requested.connect(_on_multiscore_bonus_requested)
-	GameEvents.emit_multiscore_changed(multiscore)
+	if not RunState.score_changed.is_connected(_on_run_state_score_changed):
+		RunState.score_changed.connect(_on_run_state_score_changed)
+	if not RunState.multiscore_changed.is_connected(_on_run_state_multiscore_changed):
+		RunState.multiscore_changed.connect(_on_run_state_multiscore_changed)
 	
 
 
 func _process(delta: float) -> void:
-	if points / 1000 > dec and not bossIsSpawning:
+	if RunState.score / 1000 > dec and not bossIsSpawning:
 		dec += 1
 		add_multiscore(0.05)
 	
 
-	points += delta * 100 * multiscore
+	RunState.add_score(delta * 100 * RunState.multiscore)
 	
-	Main.points = points
-	score_changed.emit(points)
-	GameEvents.emit_score_changed(points)
+	points = int(RunState.score)
 	
-	if points >= pointsToSpawnBoss and not bossIsSpawning:
+	if RunState.score >= pointsToSpawnBoss and not bossIsSpawning:
 		var boss = plBoss.instantiate()
 		boss.global_position = Vector2(1100, 300)
 		boss.connect("boss_defeated", Callable(self, "_onBossDefeated"))
 		
 		SpawnService.spawn(boss, self)
 		
-		currentMultiscore = multiscore
+		currentMultiscore = RunState.multiscore
 		set_multiscore(0.0)
 		
 		currentCountOfEnemies = enemySpawner.maxEnemySpawn
@@ -85,14 +88,26 @@ func _on_Music_finished() -> void:
 
 
 func set_multiscore(value: float) -> void:
-	multiscore = value
-	multiscore_changed.emit(multiscore)
-	GameEvents.emit_multiscore_changed(multiscore)
+	RunState.set_multiscore(value)
+	multiscore = RunState.multiscore
 
 
 func add_multiscore(value: float) -> void:
-	set_multiscore(multiscore + value)
+	if bossIsSpawning and not bossIsDefeating:
+		currentMultiscore += value
+		return
+	set_multiscore(RunState.multiscore + value)
 
 
 func _on_multiscore_bonus_requested(amount: float) -> void:
 	add_multiscore(amount)
+
+
+func _on_run_state_score_changed(new_score: float) -> void:
+	points = int(new_score)
+	score_changed.emit(new_score)
+
+
+func _on_run_state_multiscore_changed(new_multiscore: float) -> void:
+	multiscore = new_multiscore
+	multiscore_changed.emit(multiscore)

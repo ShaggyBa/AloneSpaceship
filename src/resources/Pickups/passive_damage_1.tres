@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PickupResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/actors/Objects/Pickups/PickupResource.gd" id="1"]
+[ext_resource type="Texture2D" path="res://src/Assets/Sprites/MainShip/effects/BonusEffects/PassiveBonus/PassiveDamage.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"passive_damage_1"
+display_name = "Усилитель орудия"
+kind = "passive"
+effect = &"passive_damage"
+value = 2.0
+duration = 0.0
+icon = ExtResource("2")

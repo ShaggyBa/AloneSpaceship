@@ -22,7 +22,7 @@ signal boss_defeated
 @onready var muzzle = $muzzle
 
 
-@onready var _target = Main.MC
+@onready var _target = RunState.player
 @onready var plShoot = preload("res://src/actors/Projectiles/BossShoot/BossShoot.tscn")
 @onready var viewportEndX = viewportRect.end.x + 210
 
@@ -149,10 +149,13 @@ func changeState():
 		
 
 func improve_stats():
-	bossHP += _target.maxHP * (1.0 / _target.mcShootSpeed) + _target.mcDamage * \
-	(1.0 / _target.mcShootSpeed)
+	var target_max_hp: float = RunState.get_player_max_hp(1.0)
+	var target_shoot_delay: float = max(RunState.get_player_shoot_delay(1.0), 0.01)
+	var target_damage: float = RunState.get_player_damage(1.0)
+	bossHP += target_max_hp * (1.0 / target_shoot_delay) + target_damage * \
+	(1.0 / target_shoot_delay)
 	
-	bossDamage += randf_range(_target.mcDamage / 2, _target.mcDamage)
+	bossDamage += randf_range(target_damage / 2.0, target_damage)
 
 	maxHP = bossHP
 

@@ -25,4 +25,3 @@ func _on_SpawnTimer_timeout():
 	SpawnService.spawn(meteor)
 	#рестарт таймера
 	timer.start(spawnTimer)
-

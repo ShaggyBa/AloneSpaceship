@@ -16,7 +16,7 @@ func _ready():
 
 func _unhandled_input(event):
 	if event.is_action_pressed("pause"):
-		if Main.MC.isDead:
+		if RunState.is_player_dead():
 			return
 		self.is_paused = !is_paused
 

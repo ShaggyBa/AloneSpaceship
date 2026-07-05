@@ -62,7 +62,7 @@ func _ready():
 	
 
 func _on_SpawnTimer_timeout():
-	var currentScore = Main.points
+	var currentScore = RunState.score
 	
 	if activeBonuses:
 		var bonusPreloaded = activeBonuses[randi() % activeBonuses.size()]

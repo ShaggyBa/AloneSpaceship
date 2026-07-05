@@ -24,4 +24,3 @@ func _on_Shoot_area_entered(area):
 		shootEffect.position = position
 		SpawnService.spawn(shootEffect, get_parent())
 		queue_free()
-
