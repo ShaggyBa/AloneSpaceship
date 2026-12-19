@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/UI/HUD/ActiveBonusBar/ActiveBonusIcon.gd" id="1"]
+
+[node name="ActiveBonusIcon" type="Control"]
+custom_minimum_size = Vector2(24, 24)
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture_filter = 1
+script = ExtResource("1")

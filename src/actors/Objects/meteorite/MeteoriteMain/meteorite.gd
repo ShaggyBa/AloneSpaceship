@@ -69,7 +69,7 @@ func spawnMeteoriteEffect():
 	meteoriteEffect.rotation = mSprite.global_rotation
 	meteoriteEffect.scale = scale * mSprite.scale
 	meteoriteEffect.global_position = effect_position
-	SpawnService.spawn(meteoriteEffect)
+	SpawnService.spawn(meteoriteEffect, get_parent())
 	meteoriteEffect.global_position = effect_position
 	meteoriteEffect.global_rotation = mSprite.global_rotation
 	meteoriteEffect.start_effect()

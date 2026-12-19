@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://35v3b2rrbogm"]
+[gd_scene load_steps=13 format=3 uid="uid://35v3b2rrbogm"]
 
 [ext_resource type="Theme" uid="uid://bfxk7aku1pjgp" path="res://src/UI/PixelTheme.tres" id="1"]
 [ext_resource type="Script" path="res://src/UI/HUD/HUD.gd" id="2"]
@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/HealthCounter/HealthCounter.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://tti43fsnaeab" path="res://src/UI/GUI/PauseMenu/PauseMenu.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://src/UI/GUI/DeathMenu/DeathMenu.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://src/UI/HUD/PassiveBonusBar/PassiveBonusBar.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://src/UI/HUD/ActiveBonusBar/ActiveBonusBar.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://src/UI/HUD/LevelProgressBar/LevelProgressBar.tscn" id="9"]
 
 [sub_resource type="StyleBoxFlat" id="1"]
 bg_color = Color(0.0784314, 0.258824, 0.439216, 1)
@@ -81,7 +84,7 @@ size_flags_vertical = 4
 theme_override_styles/normal = SubResource("1")
 theme_override_styles/hover = SubResource("8")
 theme_override_styles/pressed = SubResource("9")
-text = "Pause"
+text = "Пауза"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HUD/HBoxContainer"]
 layout_mode = 2
@@ -92,5 +95,37 @@ layout_mode = 2
 
 [node name="HealthCounter" parent="HUD/HBoxContainer/VBoxContainer" instance=ExtResource("4")]
 layout_mode = 2
+
+[node name="BonusHudRow" type="HBoxContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 6.0
+offset_right = 260.0
+offset_bottom = 42.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="PassiveBonusBar" parent="HUD/BonusHudRow" instance=ExtResource("7")]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ActiveBonusBar" parent="HUD/BonusHudRow" instance=ExtResource("8")]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LevelProgressBar" parent="HUD" instance=ExtResource("9")]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.125
+anchor_right = 0.875
+offset_top = 84.0
+offset_bottom = 85.0
+grow_horizontal = 2
+mouse_filter = 2
 
 [connection signal="pressed" from="HUD/HBoxContainer/PauseBtn" to="HUD/PauseMenu" method="_on_PauseBtn_pressed"]

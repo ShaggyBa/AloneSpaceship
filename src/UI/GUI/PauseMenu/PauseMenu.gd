@@ -26,7 +26,29 @@ func set_is_paused(value):
 	get_tree().paused = is_paused
 		
 #	update_score()
-	visible = is_paused	
+	visible = is_paused
+	_set_compact_bonus_bar_visible(not is_paused)
+	if is_paused:
+		var hud := get_parent().get_parent() if get_parent() != null else null
+		if hud != null and hud.has_method("refresh_pause_stats"):
+			hud.refresh_pause_stats()
+
+
+func _set_compact_bonus_bar_visible(should_show: bool) -> void:
+	var hud_root := get_parent()
+	if hud_root == null:
+		return
+	var bonus_row := hud_root.get_node_or_null("BonusHudRow")
+	if bonus_row != null:
+		bonus_row.visible = should_show
+	var progress_bar := hud_root.get_node_or_null("LevelProgressBar")
+	if progress_bar != null:
+		progress_bar.visible = should_show
+	if bonus_row != null:
+		return
+	var compact_bar := hud_root.get_node_or_null("PassiveBonusBar")
+	if compact_bar != null:
+		compact_bar.visible = should_show
 
 
 func _on_ResumeBtn_pressed():

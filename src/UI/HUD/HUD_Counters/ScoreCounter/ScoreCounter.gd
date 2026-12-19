@@ -3,10 +3,11 @@ extends CanvasItem
 @onready var points_label := $Counter
 @onready var static_points = 0
 	
-func set_points(points: int) -> void:
-	if points < 0:
-		points = 0
-	points_label.text = str(points)
+func set_points(points) -> void:
+	var shown_points := int(points)
+	if shown_points < 0:
+		shown_points = 0
+	points_label.text = str(shown_points)
 
 func increase_points() -> void:
 	static_points += 1

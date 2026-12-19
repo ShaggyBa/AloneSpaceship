@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://tti43fsnaeab"]
+[gd_scene load_steps=12 format=3 uid="uid://tti43fsnaeab"]
 
 [ext_resource type="Script" path="res://src/UI/GUI/PauseMenu/PauseMenu.gd" id="1"]
 [ext_resource type="Theme" uid="uid://bfxk7aku1pjgp" path="res://src/UI/PixelTheme.tres" id="2"]
@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/SpeedCounter/SpeedCounter.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/DamageCounter/DamageCounter.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/ShootSpeedCounter/ShootSpeedCounter.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/MultiscoreCounter/MultiscoreCounter.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/TimedBonusCounter/ShieldCounter.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/TimedBonusCounter/DamageBoostCounter.tscn" id="10"]
 
 [node name="PauseMenu" type="Control"]
 layout_mode = 3
@@ -24,24 +27,49 @@ anchor_bottom = 1.0
 color = Color(0.027451, 0.00784314, 0.168627, 0.698039)
 
 [node name="CenterContainer2" type="CenterContainer" parent="."]
-layout_mode = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -285.5
-offset_right = 285.5
-offset_bottom = 82.0
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 72.0
+offset_right = -16.0
+offset_bottom = 150.0
+grow_horizontal = 2
 
-[node name="HUD" type="HBoxContainer" parent="CenterContainer2"]
+[node name="HUD" type="VBoxContainer" parent="CenterContainer2"]
 layout_mode = 2
-theme_override_constants/separation = 100
+theme_override_constants/separation = 8
+alignment = 1
 
-[node name="SpeedCounter" parent="CenterContainer2/HUD" instance=ExtResource("5")]
+[node name="StatsRow" type="HBoxContainer" parent="CenterContainer2/HUD"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="SpeedCounter" parent="CenterContainer2/HUD/StatsRow" instance=ExtResource("5")]
 layout_mode = 2
 
-[node name="ShootSpeedCounter" parent="CenterContainer2/HUD" instance=ExtResource("7")]
+[node name="ShootSpeedCounter" parent="CenterContainer2/HUD/StatsRow" instance=ExtResource("7")]
 layout_mode = 2
 
-[node name="DamageCounter" parent="CenterContainer2/HUD" instance=ExtResource("6")]
+[node name="DamageCounter" parent="CenterContainer2/HUD/StatsRow" instance=ExtResource("6")]
+layout_mode = 2
+
+[node name="MultiscoreCounter" parent="CenterContainer2/HUD/StatsRow" instance=ExtResource("8")]
+layout_mode = 2
+
+[node name="ActiveRow" type="HBoxContainer" parent="CenterContainer2/HUD"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="ShieldCounter" parent="CenterContainer2/HUD/ActiveRow" instance=ExtResource("9")]
+visible = false
+layout_mode = 2
+
+[node name="DamageBoostCounter" parent="CenterContainer2/HUD/ActiveRow" instance=ExtResource("10")]
+visible = false
 layout_mode = 2
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
@@ -57,7 +85,7 @@ theme_override_constants/separation = 10
 
 [node name="Label" type="Label" parent="CenterContainer/Menu"]
 layout_mode = 2
-text = "Paused"
+text = "Пауза"
 horizontal_alignment = 1
 
 [node name="Control" type="Control" parent="CenterContainer/Menu"]
@@ -73,17 +101,17 @@ layout_mode = 2
 [node name="ResumeBtn" type="Button" parent="CenterContainer/Menu"]
 custom_minimum_size = Vector2(300, 64)
 layout_mode = 2
-text = "Resume Game"
+text = "Продолжить"
 
 [node name="TryBtn" type="Button" parent="CenterContainer/Menu"]
 custom_minimum_size = Vector2(300, 64)
 layout_mode = 2
-text = "Try Again"
+text = "Заново"
 
 [node name="QuitBtn" type="Button" parent="CenterContainer/Menu"]
 custom_minimum_size = Vector2(300, 64)
 layout_mode = 2
-text = "Quit"
+text = "Выйти"
 
 [node name="ButtonTap" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3")

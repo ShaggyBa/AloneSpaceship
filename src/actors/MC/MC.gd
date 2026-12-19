@@ -99,6 +99,7 @@ func _ready() -> void:
 	
 	game_over.action = "over"
 	game_over.pressed = true
+	changeState()
 	emit_runtime_state()
 		
 	
@@ -422,6 +423,7 @@ func init_mc_components() -> void:
 	add_child(weapon_controller)
 	weapon_controller.configure(self, muzzle, ship_stats, plShoot, shootBonus, shotSound)
 	weapon_controller.set_direction(Vector2.RIGHT)
+	weapon_controller.set_projectile_parent(get_parent())
 
 	bonus_receiver = BonusReceiver.new()
 	bonus_receiver.name = "BonusReceiver"

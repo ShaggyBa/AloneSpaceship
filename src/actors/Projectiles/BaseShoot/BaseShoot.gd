@@ -20,12 +20,20 @@ func _on_VisibilityNotifier2D_screen_exited() -> void:
 
 func _on_Shoot_area_entered(area):
 	if (area.is_in_group("damageable")):
+		var remaining_hp := _get_target_hp(area)
 		DamageService.apply_damage(area, damage, self, &"projectile")
 		var shootEffect = pShootEffect.instantiate()
 		shootEffect.position = position
 		SpawnService.spawn(shootEffect, get_parent())
-		if area.is_in_group("enemy"):
-			if damage > area.enemyHP :
-				damage -= area.enemyHP
-				return
+		if remaining_hp > 0.0 and damage > remaining_hp:
+			damage -= remaining_hp
+			return
 		queue_free()
+
+
+func _get_target_hp(area: Node) -> float:
+	for property_name in ["enemyHP", "meteoriteHP", "bossHP"]:
+		var value = area.get(property_name)
+		if value != null:
+			return float(value)
+	return 0.0

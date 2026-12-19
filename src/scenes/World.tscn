@@ -8,12 +8,14 @@
 [ext_resource type="Script" uid="uid://3ahegqq2hi5m" path="res://src/scenes/World.gd" id="7"]
 [ext_resource type="PackedScene" path="res://src/actors/Objects/Bonuses/PassiveBonus/PassiveBonusSpawner/PassiveBonusSpawner.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://src/actors/Enemies/EnemySpawners/EnemySpawner.tscn" id="11"]
+[ext_resource type="AudioStream" uid="uid://bpyxtinlk0qdg" path="res://src/Assets/Sound/SoundEffects/Simple Music/DeepSpaceA.mp3" id="12"]
 
 [node name="Node" type="Node" unique_id=1370137586]
 script = ExtResource("7")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=299459988]
 position = Vector2(577, 326)
+enabled = true
 
 [node name="HUD" parent="." unique_id=380976166 instance=ExtResource("3")]
 
@@ -37,6 +39,7 @@ delayShieldRestoring = 4.0
 [node name="blueLevel" parent="." unique_id=1624670792 instance=ExtResource("2")]
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=954510412]
+stream = ExtResource("12")
 volume_db = -7.0
 
 [node name="positionToReady" type="Marker2D" parent="." unique_id=1982205548 groups=["enemy_ready_position"]]

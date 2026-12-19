@@ -36,19 +36,25 @@ func _on_SpawnTimer_timeout():
 		# Создание врага
 		var preloadedEnemy = preloadedEnemies[randi() % preloadedEnemies.size()]
 		var enemy = preloadedEnemy.instantiate()
+		var spawned := false
 
 		if preloadedEnemy == preloadedEnemies[0]:
 			createFastEnemy(enemy)
-
-		if preloadedEnemy == preloadedEnemies[1]:
+			spawned = true
+		elif preloadedEnemy == preloadedEnemies[1]:
 			createShooterEnemy(enemy)
+			spawned = true
 
-		if  currentScore > 10000 and not battleEnemy in preloadedEnemies:
+		if currentScore > 10000 and not battleEnemy in preloadedEnemies:
 			preloadedEnemies.append(battleEnemy)
-			 
+
 		if preloadedEnemy == battleEnemy \
 		and get_tree().get_nodes_in_group("BattleEnemy").size() < maxEnemySpawn / counter:
 			createBattleEnemy(enemy)
+			spawned = true
+
+		if not spawned:
+			enemy.queue_free()
 			
 		if changeSpawnRate:
 			if nextSpawnTime > minSpawnRate:
@@ -85,7 +91,7 @@ func createBattleEnemy(enemy):
 		enemy.coef = difficultCoef - 4
 		
 	enemy.global_position = Vector2(pos.global_position.x + 50, randf_range(50, viewportRect.end.y - 50))
-	SpawnService.spawn(enemy)
+	SpawnService.spawn(enemy, get_parent())
 
 
 func createShooterEnemy(enemy):
@@ -97,7 +103,7 @@ func createShooterEnemy(enemy):
 	enemy.coef = difficultCoef
 	
 	enemy.global_position = Vector2(pos.global_position.x, randf_range(25, viewportRect.end.y - 25))
-	SpawnService.spawn(enemy)
+	SpawnService.spawn(enemy, get_parent())
 
 
 func createFastEnemy(enemy):
@@ -108,4 +114,4 @@ func createFastEnemy(enemy):
 	enemy.coef = difficultCoef
 	
 	enemy.global_position = Vector2(pos.global_position.x, playerPos)			
-	SpawnService.spawn(enemy)
+	SpawnService.spawn(enemy, get_parent())

@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://src/UI/HUD/HUD_Counters/Counter.tscn" id="1"]
+[ext_resource type="Script" path="res://src/UI/HUD/HUD_Counters/TimedBonusCounter/TimedBonusCounter.gd" id="2"]
+
+[node name="ShieldCounter" instance=ExtResource("1")]
+visible = false
+script = ExtResource("2")
+
+[node name="Text" parent="." index="0"]
+text = "Щит:"
+
+[node name="Counter" parent="." index="1"]
+text = "0с"

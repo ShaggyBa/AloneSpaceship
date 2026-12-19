@@ -8,7 +8,7 @@ script = ExtResource( 2 )
 
 [node name="Text" parent="." index="0"]
 offset_right = 68.0
-text = "Health:"
+text = "Здоровье:"
 
 [node name="Counter" parent="." index="1"]
 offset_left = 72.0

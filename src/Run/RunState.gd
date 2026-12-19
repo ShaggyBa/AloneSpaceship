@@ -5,6 +5,15 @@ signal multiscore_changed(multiscore: float)
 signal player_registered(player: Node)
 signal run_ended(reason: StringName)
 signal run_reset
+signal passive_bonus_counts_changed(counts: Dictionary)
+
+const PASSIVE_BONUS_TYPES: Array[StringName] = [
+	&"passive_speed",
+	&"passive_damage",
+	&"passive_shoot_speed",
+	&"passive_max_hp",
+	&"passive_multiscore",
+]
 
 var score: float = 0.0
 var multiscore: float = 1.0
@@ -15,6 +24,13 @@ var player_stats: Node = null
 var current_goal = null
 var is_run_ended: bool = false
 var end_reason: StringName = &""
+var passive_bonus_counts: Dictionary = {}
+
+
+func _ready() -> void:
+	_reset_passive_bonus_counts()
+	if not GameEvents.bonus_applied.is_connected(_on_bonus_applied):
+		GameEvents.bonus_applied.connect(_on_bonus_applied)
 
 
 func reset_run() -> void:
@@ -25,11 +41,13 @@ func reset_run() -> void:
 	current_goal = null
 	is_run_ended = false
 	end_reason = &""
+	_reset_passive_bonus_counts()
 	_mirror_main()
 	score_changed.emit(score)
 	multiscore_changed.emit(multiscore)
 	GameEvents.emit_score_changed(score)
 	GameEvents.emit_multiscore_changed(multiscore)
+	passive_bonus_counts_changed.emit(get_passive_bonus_counts())
 	run_reset.emit()
 
 
@@ -112,6 +130,27 @@ func is_player_dead() -> bool:
 		return false
 	var value = player.get("isDead")
 	return bool(value) if value != null else false
+
+
+func get_passive_bonus_counts() -> Dictionary:
+	return passive_bonus_counts.duplicate()
+
+
+func get_passive_bonus_count(bonus_type: StringName) -> int:
+	return int(passive_bonus_counts.get(bonus_type, 0))
+
+
+func _reset_passive_bonus_counts() -> void:
+	passive_bonus_counts.clear()
+	for bonus_type in PASSIVE_BONUS_TYPES:
+		passive_bonus_counts[bonus_type] = 0
+
+
+func _on_bonus_applied(bonus_type: StringName, _source: Node) -> void:
+	if bonus_type not in PASSIVE_BONUS_TYPES:
+		return
+	passive_bonus_counts[bonus_type] = get_passive_bonus_count(bonus_type) + 1
+	passive_bonus_counts_changed.emit(get_passive_bonus_counts())
 
 
 func _mirror_main() -> void:

@@ -33,7 +33,10 @@ var coef = 1.0
 
 
 func _ready() -> void:
-	aSprite.play()
+	if aSprite.sprite_frames != null and aSprite.sprite_frames.has_animation("idle"):
+		aSprite.play("idle")
+	else:
+		aSprite.play()
 	aSprite.connect("animation_finished", Callable(self, "_on_Death_animation_finished"))	
 	engine.play()
 	enemy_death.action = "enemy_death"

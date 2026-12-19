@@ -5,7 +5,7 @@ extends CanvasItem
 
 func set_points(points: float) -> void:
 	if points >= 10:
-		points_label.text = "MAX"
+		points_label.text = "МАКС"
 	else:
 		points_label.text = str(points) + 'X'
 	

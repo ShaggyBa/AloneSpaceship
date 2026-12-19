@@ -30,7 +30,8 @@ var currentCountOfEnemies
 func _ready() -> void:
 	RunState.reset_run()
 	RunState.set_multiscore(multiscore)
-	music.play()
+	if music.stream != null:
+		music.play()
 	if not GameEvents.multiscore_bonus_requested.is_connected(_on_multiscore_bonus_requested):
 		GameEvents.multiscore_bonus_requested.connect(_on_multiscore_bonus_requested)
 	if not RunState.score_changed.is_connected(_on_run_state_score_changed):
@@ -44,12 +45,12 @@ func _process(delta: float) -> void:
 	if RunState.score / 1000 > dec and not bossIsSpawning:
 		dec += 1
 		add_multiscore(0.05)
-	
 
-	RunState.add_score(delta * 100 * RunState.multiscore)
-	
+	if not _is_boss_fight_active():
+		RunState.add_score(delta * 100 * RunState.multiscore)
+
 	points = int(RunState.score)
-	
+
 	if RunState.score >= pointsToSpawnBoss and not bossIsSpawning:
 		var boss = plBoss.instantiate()
 		boss.global_position = Vector2(1100, 300)
@@ -84,7 +85,8 @@ func changeLevel():
 func _on_Music_finished() -> void:
 	if not mc_instance.isDead:	
 		await get_tree().create_timer(10).timeout
-		music.play()
+		if music.stream != null:
+			music.play()
 
 
 func set_multiscore(value: float) -> void:
@@ -111,3 +113,7 @@ func _on_run_state_score_changed(new_score: float) -> void:
 func _on_run_state_multiscore_changed(new_multiscore: float) -> void:
 	multiscore = new_multiscore
 	multiscore_changed.emit(multiscore)
+
+
+func _is_boss_fight_active() -> bool:
+	return bossIsSpawning and not bossIsDefeating

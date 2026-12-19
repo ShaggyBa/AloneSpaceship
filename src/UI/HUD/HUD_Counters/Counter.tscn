@@ -10,7 +10,7 @@ theme = ExtResource( 2 )
 [node name="Text" type="Label" parent="."]
 offset_right = 64.0
 offset_bottom = 37.0
-text = "Score:"
+text = "Счёт:"
 
 [node name="Counter" type="Label" parent="."]
 offset_left = 68.0

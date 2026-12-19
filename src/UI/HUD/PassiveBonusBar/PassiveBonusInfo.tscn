@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" uid="uid://bfxk7aku1pjgp" path="res://src/UI/PixelTheme.tres" id="1"]
+[ext_resource type="Script" path="res://src/UI/HUD/PassiveBonusBar/PassiveBonusBar.gd" id="2"]
+
+[node name="PassiveBonusInfo" type="HBoxContainer"]
+offset_right = 900.0
+offset_bottom = 37.0
+theme = ExtResource("1")
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+script = ExtResource("2")
+detailed = true
+
+[node name="Speed" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Скорость полета:0"
+mouse_filter = 2
+
+[node name="Damage" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Урон:0"
+mouse_filter = 2
+
+[node name="ShootSpeed" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Скорость стрельбы:0"
+mouse_filter = 2
+
+[node name="Health" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Здоровье:0"
+mouse_filter = 2
+
+[node name="Multiscore" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Множитель очков:0"
+mouse_filter = 2

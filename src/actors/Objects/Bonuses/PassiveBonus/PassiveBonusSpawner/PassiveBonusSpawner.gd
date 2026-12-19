@@ -75,7 +75,7 @@ func _on_SpawnTimer_timeout():
 		
 		
 			
-		SpawnService.spawn(bonus)
+		SpawnService.spawn(bonus, get_parent())
 	
 	# Restart timer
 		spawnTimer.set_wait_time(randf_range(nextSpawnTime, nextSpawnTime * 2))
