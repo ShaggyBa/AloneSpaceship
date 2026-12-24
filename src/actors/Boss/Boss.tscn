@@ -228,7 +228,7 @@ animations = [ {
 "speed": 4.0
 }, {
 "frames": [ SubResource( 2 ), SubResource( 3 ), SubResource( 4 ), SubResource( 5 ), SubResource( 6 ), SubResource( 7 ), SubResource( 8 ), SubResource( 9 ), SubResource( 10 ), SubResource( 11 ), SubResource( 12 ), SubResource( 13 ), SubResource( 14 ), SubResource( 15 ), SubResource( 16 ), SubResource( 17 ), SubResource( 18 ), SubResource( 19 ), SubResource( 20 ), SubResource( 21 ), SubResource( 22 ), SubResource( 23 ), SubResource( 24 ), SubResource( 25 ), SubResource( 26 ), SubResource( 27 ), SubResource( 28 ), SubResource( 29 ), SubResource( 30 ), SubResource( 31 ), SubResource( 32 ), SubResource( 33 ), SubResource( 34 ), SubResource( 35 ) ],
-"loop": true,
+"loop": false,
 "name": "attack",
 "speed": 17.0
 }, {
@@ -246,6 +246,9 @@ collision_mask = 15
 script = ExtResource( 1 )
 bossHP = 1000
 bossDamage = 50
+beamAimSpeed = 0.5
+beamAimMinSpeed = 0.12
+beamAimSlowdownAngle = 0.35
 
 [node name="Engine" type="AnimatedSprite2D" parent="."]
 modulate = Color( 0.521569, 0, 1, 1 )

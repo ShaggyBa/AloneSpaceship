@@ -6,6 +6,9 @@ extends Area2D
 @export var horisontalSpeed: float = 75.0
 @export var bossHP: int = 50
 @export var bossDamage: int = 10
+@export var beamAimSpeed: float = 0.5
+@export var beamAimMinSpeed: float = 0.12
+@export var beamAimSlowdownAngle: float = 0.35
 
 
 signal boss_defeated
@@ -36,6 +39,7 @@ var timerShooting = Timer.new()
 var stateChanged = false
 var isReady = false
 var isDeath = false
+var isAttacking = false
 var maxHP
 var ready_position := Vector2.ZERO
 
@@ -63,29 +67,65 @@ func setTimerShooting()->void:
 
 
 func shooting():
-	if timerShooting.is_stopped() and canShoot and isReady:
-		timerShooting.start()	
-		aSprite.animation = "attack"
-		attackSound.play()
-		var shoot = plShoot.instantiate()
-		
-		await get_tree().create_timer(1.0).timeout
-		if isDeath:
-			return
-		shoot.damage = bossDamage
-		shoot.global_position = muzzle.global_position
-		
-		if stateChanged:
-			var shoot2 = plShoot.instantiate()
-			shoot2.damage = bossDamage
-			shoot2.global_position = muzzle.global_position
-			
-			var doubleShoot = [shoot, shoot2]
-			for i in doubleShoot:
-				SpawnService.spawn(i)
-				await get_tree().create_timer(0.15).timeout
-		else:
-			SpawnService.spawn(shoot)
+	if isAttacking or not timerShooting.is_stopped() or not canShoot or not isReady:
+		return
+
+	isAttacking = true
+	await _perform_attack()
+	isAttacking = false
+
+	if canShoot and not isDeath:
+		timerShooting.start()
+
+
+func _perform_attack() -> void:
+	var attack_duration := get_attack_animation_duration()
+	aSprite.play("attack")
+	aSprite.set_frame_and_progress(0, 0.0)
+	attackSound.play()
+
+	if isDeath:
+		return
+
+	if stateChanged:
+		_spawn_beam(attack_duration, deg_to_rad(-7.0))
+		_spawn_beam(attack_duration, deg_to_rad(7.0))
+	else:
+		_spawn_beam(attack_duration, 0.0)
+
+	await get_tree().create_timer(attack_duration).timeout
+	if isDeath:
+		return
+	aSprite.play("idle")
+
+
+func _spawn_beam(duration: float, aim_offset: float) -> void:
+	var beam = plShoot.instantiate()
+	beam.damage = bossDamage
+	beam.rayDuracity = duration
+	beam.source_boss = self
+	beam.aim_offset = aim_offset
+	beam.aimSpeed = beamAimSpeed
+	beam.aimMinSpeed = beamAimMinSpeed
+	beam.aimSlowdownAngle = beamAimSlowdownAngle
+	beam.global_position = muzzle.global_position
+	SpawnService.spawn(beam)
+	beam.global_position = muzzle.global_position
+
+
+func get_attack_animation_duration() -> float:
+	var frames: SpriteFrames = aSprite.sprite_frames
+	var animation_name := "attack"
+	var frame_count := frames.get_frame_count(animation_name)
+	var total_duration := 0.0
+
+	for frame_index in frame_count:
+		total_duration += frames.get_frame_duration(animation_name, frame_index)
+
+	var animation_speed: float = frames.get_animation_speed(animation_name) * aSprite.speed_scale
+	if animation_speed <= 0.0:
+		return 0.01
+	return total_duration / animation_speed
 		
 
 func takeDamage(amount):

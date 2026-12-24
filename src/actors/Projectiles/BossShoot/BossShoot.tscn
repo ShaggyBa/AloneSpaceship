@@ -1,53 +1,64 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene format=3 uid="uid://cihxoksijgnqe"]
 
-[ext_resource path="res://src/Assets/Sprites/Enemies/attackEffects/PNGs/Nautolan - Ray.png" type="Texture2D" id=1]
-[ext_resource path="res://src/actors/Projectiles/BossShoot/BossShoot.gd" type="Script" id=2]
+[ext_resource type="Texture2D" uid="uid://bmrafbh502fr5" path="res://src/Assets/Sprites/Enemies/attackEffects/PNGs/Nautolan - Ray.png" id="1"]
+[ext_resource type="Script" uid="uid://cx8nnav8jtjo0" path="res://src/actors/Projectiles/BossShoot/BossShoot.gd" id="2"]
 
-[sub_resource type="AtlasTexture" id=1]
-atlas = ExtResource( 1 )
-region = Rect2( 0, 0, 18, 38 )
+[sub_resource type="AtlasTexture" id="1"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 18, 38)
 
-[sub_resource type="AtlasTexture" id=2]
-atlas = ExtResource( 1 )
-region = Rect2( 18, 0, 18, 38 )
+[sub_resource type="AtlasTexture" id="2"]
+atlas = ExtResource("1")
+region = Rect2(18, 0, 18, 38)
 
-[sub_resource type="AtlasTexture" id=3]
-atlas = ExtResource( 1 )
-region = Rect2( 36, 0, 18, 38 )
+[sub_resource type="AtlasTexture" id="3"]
+atlas = ExtResource("1")
+region = Rect2(36, 0, 18, 38)
 
-[sub_resource type="AtlasTexture" id=4]
-atlas = ExtResource( 1 )
-region = Rect2( 54, 0, 18, 38 )
+[sub_resource type="AtlasTexture" id="4"]
+atlas = ExtResource("1")
+region = Rect2(54, 0, 18, 38)
 
-[sub_resource type="SpriteFrames" id=5]
-animations = [ {
-"frames": [ SubResource( 1 ), SubResource( 2 ), SubResource( 3 ), SubResource( 4 ) ],
-"loop": true,
-"name": "default",
+[sub_resource type="SpriteFrames" id="5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("1")
+}, {
+"duration": 1.0,
+"texture": SubResource("2")
+}, {
+"duration": 1.0,
+"texture": SubResource("3")
+}, {
+"duration": 1.0,
+"texture": SubResource("4")
+}],
+"loop": 1,
+"name": &"default",
 "speed": 8.0
-} ]
+}]
 
-[sub_resource type="RectangleShape2D" id=6]
-extents = Vector2( 19, 3 )
-
-[node name="BossShoot" type="Area2D"]
-scale = Vector2( 5, 2 )
+[node name="BossShoot" type="Area2D" unique_id=198367229]
 z_index = 1
 collision_layer = 32
 collision_mask = 11
-script = ExtResource( 2 )
+script = ExtResource("2")
 
-[node name="Ray" type="AnimatedSprite2D" parent="."]
-position = Vector2( 37.875, -9 )
-rotation = 1.5708
-frames = SubResource( 5 )
-centered = false
+[node name="Ray" type="AnimatedSprite2D" parent="." unique_id=1106894218]
+visible = false
+sprite_frames = SubResource("5")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2( 19, 0 )
-shape = SubResource( 6 )
+[node name="BeamLine" type="Line2D" parent="." unique_id=816343398]
+width = 36.0
+default_color = Color(0.45, 1, 1, 1)
+texture_mode = 1
 
-[node name="TimerRayDuracity" type="Timer" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1880656705]
+
+[node name="TimerRayDuracity" type="Timer" parent="." unique_id=1299016276]
+one_shot = true
 
 [connection signal="area_entered" from="." to="." method="_on_BossShoot_area_entered"]
+[connection signal="area_exited" from="." to="." method="_on_BossShoot_area_exited"]
 [connection signal="timeout" from="TimerRayDuracity" to="." method="_on_TimerRayDuracity_timeout"]

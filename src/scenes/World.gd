@@ -5,7 +5,7 @@ signal multiscore_changed(multiscore: float)
 
 
 @export var multiscore: float = 1.0
-@export var pointsToSpawnBoss: float = 100000.0
+@export var pointsToSpawnBoss: float = 1000.0
 
 
 

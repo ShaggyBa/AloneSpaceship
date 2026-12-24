@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "architecture_preparation_ru.md",
+                "file": "roadmap.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "architecture_preparation_ru"
+              "title": "roadmap"
             }
           }
         ]
@@ -41,7 +41,9 @@
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": false
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
               },
               "icon": "lucide-folder-closed",
               "title": "Файловый менеджер"
@@ -185,7 +187,10 @@
   },
   "active": "86c28442bf98158f",
   "lastOpenFiles": [
+    "roadmap.pdf",
+    "redesign_steps_ru.md",
     "roadmap.md",
+    "architecture_preparation_ru.md",
     "architecture_refactor_history_ru.md",
     "godot_4_migration_summary.md"
   ]
