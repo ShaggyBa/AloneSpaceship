@@ -87,8 +87,11 @@ var isDead = false
 func _ready() -> void:
 	Main.MC = $"."
 	
-	viewportSize = get_viewport().size # Получение размеров viewport-а
+	viewportSize = ViewportLayout.get_play_size()
 	init_mc_components()
+	_apply_play_area_bounds()
+	if not ViewportLayout.play_area_changed.is_connected(_on_play_area_changed):
+		ViewportLayout.play_area_changed.connect(_on_play_area_changed)
 	RunState.register_player(self)
 
 	setTimerInvincibility()
@@ -416,7 +419,7 @@ func init_mc_components() -> void:
 	ship_movement.name = "ShipMovement"
 	add_child(ship_movement)
 	ship_movement.configure(self, mcSpeed, mcVSpeed)
-	ship_movement.set_bounds(Rect2(Vector2(100.0, 50.0), Vector2(viewportSize.x - 150.0, viewportSize.y - 100.0)))
+	_apply_play_area_bounds()
 
 	weapon_controller = WeaponController.new()
 	weapon_controller.name = "WeaponController"
@@ -461,3 +464,14 @@ func _on_ship_stats_health_changed(_current_hp: int, _max_hp: int) -> void:
 
 func _on_ship_stats_changed(_snapshot: Dictionary) -> void:
 	sync_stats_from_component()
+
+
+func _apply_play_area_bounds() -> void:
+	viewportSize = ViewportLayout.get_play_size()
+	if ship_movement == null:
+		return
+	ship_movement.set_bounds(ViewportLayout.get_player_bounds())
+
+
+func _on_play_area_changed(_play_rect: Rect2) -> void:
+	_apply_play_area_bounds()

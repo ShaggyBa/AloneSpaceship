@@ -22,6 +22,7 @@ func set_speed(new_horizontal_speed: float, new_vertical_speed: float) -> void:
 func set_bounds(new_bounds: Rect2) -> void:
 	bounds = new_bounds
 	has_bounds = true
+	_clamp_to_bounds()
 
 
 func read_input_direction() -> Vector2:
@@ -36,6 +37,11 @@ func move(direction: Vector2, delta: float) -> void:
 		return
 	ship.global_position.x += direction.x * horizontal_speed * delta
 	ship.global_position.y += direction.y * vertical_speed * delta
-	if has_bounds:
-		ship.global_position.x = clamp(ship.global_position.x, bounds.position.x, bounds.end.x)
-		ship.global_position.y = clamp(ship.global_position.y, bounds.position.y, bounds.end.y)
+	_clamp_to_bounds()
+
+
+func _clamp_to_bounds() -> void:
+	if ship == null or not has_bounds:
+		return
+	ship.global_position.x = clamp(ship.global_position.x, bounds.position.x, bounds.end.x)
+	ship.global_position.y = clamp(ship.global_position.y, bounds.position.y, bounds.end.y)

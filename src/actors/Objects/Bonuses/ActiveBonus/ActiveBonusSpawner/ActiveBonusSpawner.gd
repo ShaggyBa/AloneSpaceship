@@ -9,7 +9,6 @@ var preloadedBonuses = [
 @export var nextSpawnTime: float = 3.0
 
 @onready var spawnTimer = $SpawnTimer
-@onready var viewportRect = get_viewport_rect()
 
 func _ready():
 	randomize()
@@ -20,7 +19,7 @@ func _on_SpawnTimer_timeout():
 	var bonus = bonusPreloaded.instantiate()
 	
 	# Position 
-	bonus.position = Vector2($Marker2D.global_position.x + 50, randf_range(30, viewportRect.end.y - 30))
+	bonus.position = Vector2(ViewportLayout.get_spawn_x(58.0), ViewportLayout.get_random_spawn_y(30.0))
 	SpawnService.spawn(bonus, get_parent())
 
 	spawnTimer.set_wait_time(randf_range(nextSpawnTime / 2, nextSpawnTime * 2))

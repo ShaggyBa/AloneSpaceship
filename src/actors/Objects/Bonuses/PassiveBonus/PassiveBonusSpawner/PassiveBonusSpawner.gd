@@ -44,7 +44,6 @@ extends Node2D
 ]
 
 @onready var spawnTimer = $SpawnTimer
-@onready var viewportRect = get_viewport_rect()
 
 var counter = 0
 
@@ -71,7 +70,7 @@ func _on_SpawnTimer_timeout():
 		
 
 		# Position 
-		bonus.position = Vector2($Marker2D.global_position.x + 50, randf_range(30, viewportRect.end.y - 30))
+		bonus.position = Vector2(ViewportLayout.get_spawn_x(58.0), ViewportLayout.get_random_spawn_y(30.0))
 		
 		
 			

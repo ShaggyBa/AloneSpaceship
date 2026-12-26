@@ -21,8 +21,6 @@ var preloadedEnemies = [
 
 @onready var difficultCoef = 1.0
 
-@onready var viewportRect = get_viewport_rect()
-
 func _ready():
 	randomize()
 
@@ -90,7 +88,7 @@ func createBattleEnemy(enemy):
 	else:
 		enemy.coef = difficultCoef - 4
 		
-	enemy.global_position = Vector2(pos.global_position.x + 50, randf_range(50, viewportRect.end.y - 50))
+	enemy.global_position = Vector2(ViewportLayout.get_spawn_x(66.0), ViewportLayout.get_random_spawn_y(50.0))
 	SpawnService.spawn(enemy, get_parent())
 
 
@@ -102,16 +100,16 @@ func createShooterEnemy(enemy):
 	enemy.horisontalSpeed = randf_range(enemyHorisontalSpeed - 5, enemyHorisontalSpeed + 50)
 	enemy.coef = difficultCoef
 	
-	enemy.global_position = Vector2(pos.global_position.x, randf_range(25, viewportRect.end.y - 25))
+	enemy.global_position = Vector2(ViewportLayout.get_spawn_x(16.0), ViewportLayout.get_random_spawn_y(25.0))
 	SpawnService.spawn(enemy, get_parent())
 
 
 func createFastEnemy(enemy):
 	var crntSpeed = enemy.horisontalSpeed
-	var playerPos = RunState.get_player_position(Vector2(0.0, viewportRect.end.y / 2.0)).y
+	var playerPos = RunState.get_player_position(Vector2(0.0, ViewportLayout.get_play_rect().get_center().y)).y
 	
 	enemy.horisontalSpeed = randf_range(crntSpeed - crntSpeed * 0.1, crntSpeed + crntSpeed * 0.2)
 	enemy.coef = difficultCoef
 	
-	enemy.global_position = Vector2(pos.global_position.x, playerPos)			
+	enemy.global_position = Vector2(ViewportLayout.get_spawn_x(16.0), playerPos)
 	SpawnService.spawn(enemy, get_parent())

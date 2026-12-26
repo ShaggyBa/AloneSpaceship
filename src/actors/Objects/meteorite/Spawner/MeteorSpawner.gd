@@ -17,11 +17,10 @@ func _ready():
 	
 func _on_SpawnTimer_timeout():
 	#спавн метеоров
-	var ViewRect := get_viewport_rect()
-	var yPos := randf_range(0, ViewRect.end.y)
+	var yPos := ViewportLayout.get_random_spawn_y(0.0)
 	var meteorPreload = preloadMeteors[randi() % preloadMeteors.size()]
 	var meteor = meteorPreload.instantiate()
-	meteor.position = Vector2($Marker2D.global_position.x, yPos)
+	meteor.position = Vector2(ViewportLayout.get_spawn_x(148.0), yPos)
 	SpawnService.spawn(meteor, get_parent())
 	#рестарт таймера
 	timer.start(spawnTimer)

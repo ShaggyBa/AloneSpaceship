@@ -29,10 +29,17 @@ GameEvents="*res://src/Autoload/GameEvents.gd"
 SpawnService="*res://src/Autoload/SpawnService.gd"
 DamageService="*res://src/Autoload/DamageService.gd"
 RunState="*res://src/Run/RunState.gd"
+ViewportLayout="*res://src/Autoload/ViewportLayout.gd"
 
 [display]
 
-window/stretch/mode="2d"
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/size/mode=2
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/stretch/scale_mode="fractional"
 
 [editor]
 

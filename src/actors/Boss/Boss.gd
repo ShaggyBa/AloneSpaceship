@@ -14,7 +14,6 @@ extends Area2D
 signal boss_defeated
 
 
-@onready var viewportRect = get_viewport_rect()
 @onready var canShoot = true
 
 
@@ -27,7 +26,7 @@ signal boss_defeated
 
 @onready var _target = RunState.player
 @onready var plShoot = preload("res://src/actors/Projectiles/BossShoot/BossShoot.tscn")
-@onready var viewportEndX = viewportRect.end.x + 210
+var patrol_right_inset := 0.0
 
 
 var directionY = 1
@@ -146,16 +145,17 @@ func moving(delta:float) :
 	global_position.x += horisontalSpeed * delta * directionX
 	global_position.y += verticalSpeed * delta * directionY
 	
-	if global_position.y < viewportRect.position.y + 50 \
-	or global_position.y > viewportRect.end.y - 50:
+	var play_rect := ViewportLayout.get_play_rect()
+	if global_position.y < play_rect.position.y + 50 \
+	or global_position.y > play_rect.end.y - 50:
 		directionY *= -1
 		
-	if global_position.x < viewportRect.end.x / 2 \
-	or global_position.x > viewportEndX:
+	if global_position.x < play_rect.end.x / 2 \
+	or global_position.x > play_rect.end.x + 210.0 - patrol_right_inset:
 		directionX *= -1
 
 	if global_position.x <= ready_position.x and not isReady:
-		viewportEndX -= 290
+		patrol_right_inset = 290.0
 		isReady = true
 		
 func _on_VisibilityNotifier2D_screen_exited():
@@ -228,4 +228,4 @@ func get_ready_position() -> Vector2:
 	var marker := get_tree().get_first_node_in_group("enemy_ready_position") as Node2D
 	if marker != null:
 		return marker.global_position
-	return Vector2(viewportRect.end.x / 2, viewportRect.end.y / 2)
+	return ViewportLayout.get_play_rect().get_center()

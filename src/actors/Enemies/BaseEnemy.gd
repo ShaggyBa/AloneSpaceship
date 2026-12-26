@@ -17,7 +17,6 @@ var direction = 1
 @onready var destroyed = $Audio/Destroyed
 
 
-@onready var viewportRect = get_viewport_rect()
 @onready var isDeath = false
 
 @onready var aSprite = $AnimatedSprite2D
@@ -53,8 +52,9 @@ func _physics_process(delta):
 func moving(delta:float)->void:
 	global_position.x -= horisontalSpeed * delta
 	global_position.y += verticalSpeed * delta * direction
-	if global_position.y < viewportRect.position.y + 15 \
-	or global_position.y > viewportRect.end.y - 15:
+	var play_rect := ViewportLayout.get_play_rect()
+	if global_position.y < play_rect.position.y + 15 \
+	or global_position.y > play_rect.end.y - 15:
 		direction *= -1
 
 
